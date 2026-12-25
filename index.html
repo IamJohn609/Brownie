@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sonic Green Hill Zone - Arcade Edition</title>
+    <title>Sonic Green Hill Zone - Mobile & PC</title>
     <style>
         * {
             margin: 0;
@@ -11,138 +11,141 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
-        body {
+        html, body {
+            width: 100%;
+            height: 100%;
             background: #090d16;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             overflow: hidden;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
         #game-frame {
             position: relative;
-            width: 100vw;
-            height: 100vh;
-            max-width: 1280px;
-            max-height: 720px;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), 0 0 0 3px #1e293b;
-            background: #0284c7;
-        }
-        @media (max-width: 768px) {
-            #game-frame {
-                max-width: none;
-                max-height: none;
-                border-radius: 0;
-            }
-        }
-        canvas {
             width: 100%;
             height: 100%;
+            overflow: hidden;
+            background: #0284c7;
+        }
+        canvas {
             display: block;
+            width: 100%;
+            height: 100%;
         }
-        /* Retro-Modern SEGA Style HUD */
-        .sega-hud {
+        /* Clean Responsive Top HUD */
+        .top-hud {
             position: absolute;
-            top: 18px;
-            left: 22px;
+            top: 12px;
+            left: 12px;
+            right: 12px;
             display: flex;
-            flex-direction: column;
-            gap: 6px;
-            background: rgba(15, 23, 42, 0.72);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            padding: 12px 20px;
-            border-radius: 14px;
-            border-left: 5px solid #facc15;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             pointer-events: none;
+            z-index: 5;
         }
-        .hud-row {
+        .hud-pill {
             display: flex;
             align-items: center;
             gap: 12px;
-            font-weight: 900;
-            font-size: 17px;
-            letter-spacing: 1px;
-            text-shadow: 2px 2px 0px #000;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 2px solid #facc15;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
         }
-        .label-gold { color: #facc15; width: 68px; }
-        .val-white { color: #ffffff; font-variant-numeric: tabular-nums; }
-        .top-right {
-            position: absolute;
-            top: 18px;
-            right: 22px;
+        .hud-stat {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 5px;
+            font-weight: 900;
+            font-size: 13px;
+            color: #ffffff;
+            letter-spacing: 0.5px;
         }
-        .zone-badge {
+        .hud-stat span.lbl {
+            color: #facc15;
+        }
+        .right-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: auto;
+        }
+        .zone-tag {
             background: linear-gradient(135deg, #dc2626, #b91c1c);
             color: #fef08a;
             font-weight: 900;
-            font-size: 13px;
-            padding: 8px 16px;
+            font-size: 11px;
+            padding: 6px 12px;
             border-radius: 999px;
-            border: 2px solid #facc15;
-            letter-spacing: 1px;
-            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
-            pointer-events: none;
+            border: 1.5px solid #facc15;
+            letter-spacing: 0.6px;
+            white-space: nowrap;
         }
-        .icon-btn {
-            width: 42px;
-            height: 42px;
+        @media (max-width: 480px) {
+            .zone-tag { display: none; }
+            .hud-stat { font-size: 12px; }
+            .hud-pill { padding: 6px 12px; gap: 10px; }
+        }
+        .sound-btn {
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background: rgba(15, 23, 42, 0.75);
-            border: 2px solid rgba(255,255,255,0.4);
+            background: rgba(15, 23, 42, 0.82);
+            border: 2px solid #facc15;
             color: white;
-            font-size: 18px;
+            font-size: 16px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
         .buff-bar {
             position: absolute;
-            top: 118px;
-            left: 22px;
+            top: 58px;
+            left: 12px;
             display: flex;
-            gap: 8px;
+            flex-wrap: wrap;
+            gap: 6px;
             pointer-events: none;
+            z-index: 5;
         }
         .buff-chip {
-            padding: 5px 12px;
-            border-radius: 8px;
-            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
             font-weight: 800;
             color: white;
             display: none;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
         }
-        /* Title / Game Over Overlay */
+        /* Title / Game Over Modal */
         #screen-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(9, 13, 22, 0.55);
+            background: rgba(9, 13, 22, 0.6);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 16px;
             z-index: 20;
         }
         .sonic-card {
             background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
-            border: 4px solid #facc15;
-            border-radius: 24px;
-            padding: 32px 44px;
+            border: 3px solid #facc15;
+            border-radius: 22px;
+            padding: 24px 26px;
             text-align: center;
-            max-width: 450px;
-            width: 90%;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.75);
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
             color: white;
         }
         .emblem-ring {
@@ -150,98 +153,91 @@
             background: #dc2626;
             color: #fef08a;
             font-weight: 900;
-            font-size: 12px;
-            padding: 5px 16px;
+            font-size: 11px;
+            padding: 4px 14px;
             border-radius: 999px;
-            border: 2px solid #facc15;
-            margin-bottom: 12px;
-            letter-spacing: 1.5px;
-        }
-        .sonic-title {
-            font-size: 32px;
-            font-weight: 900;
-            color: #facc15;
-            text-shadow: 3px 3px 0px #000;
+            border: 1.5px solid #facc15;
             margin-bottom: 10px;
             letter-spacing: 1px;
         }
+        .sonic-title {
+            font-size: 26px;
+            font-weight: 900;
+            color: #facc15;
+            text-shadow: 2px 2px 0px #000;
+            margin-bottom: 8px;
+        }
         .sonic-desc {
-            font-size: 15px;
+            font-size: 14px;
             color: #dbeafe;
-            margin-bottom: 22px;
-            line-height: 1.5;
+            margin-bottom: 18px;
+            line-height: 1.45;
         }
         .final-box {
             display: none;
             justify-content: space-around;
-            background: rgba(0,0,0,0.35);
+            background: rgba(0, 0, 0, 0.4);
             border: 1px solid rgba(250, 204, 21, 0.4);
-            border-radius: 14px;
-            padding: 12px;
-            margin-bottom: 22px;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 18px;
             font-weight: 800;
+            font-size: 14px;
         }
         .start-trigger {
             background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
             color: #0f172a;
-            border: 3px solid #ffffff;
-            padding: 14px 40px;
-            font-size: 18px;
+            border: 2.5px solid #ffffff;
+            padding: 12px 34px;
+            font-size: 16px;
             font-weight: 900;
             border-radius: 999px;
             cursor: pointer;
-            box-shadow: 0 8px 25px rgba(250, 204, 21, 0.5);
-            transition: transform 0.15s;
+            box-shadow: 0 8px 20px rgba(250, 204, 21, 0.45);
         }
-        .start-trigger:hover { transform: scale(1.05); }
         .start-trigger:active { transform: scale(0.95); }
     </style>
 </head>
 <body>
 
 <div id="game-frame">
-    <canvas id="gameCanvas" width="1280" height="720"></canvas>
+    <canvas id="gameCanvas"></canvas>
 
-    <!-- Classic SEGA Style HUD -->
-    <div class="sega-hud">
-        <div class="hud-row">
-            <span class="label-gold">SCORE</span>
-            <span class="val-white" id="ui-score">0</span>
+    <!-- Responsive Single-Row HUD -->
+    <div class="top-hud">
+        <div class="hud-pill">
+            <div class="hud-stat"><span class="lbl">SCORE</span> <span id="ui-score">0</span></div>
+            <div style="width:1.5px; height:14px; background:rgba(255,255,255,0.25);"></div>
+            <div class="hud-stat"><span class="lbl">RINGS</span> <span id="ui-rings">0</span></div>
+            <div style="width:1.5px; height:14px; background:rgba(255,255,255,0.25);"></div>
+            <div class="hud-stat"><span class="lbl" style="color:#93c5fd;">BEST</span> <span id="ui-best">0</span></div>
         </div>
-        <div class="hud-row">
-            <span class="label-gold">RINGS</span>
-            <span class="val-white" id="ui-rings">0</span>
-        </div>
-        <div class="hud-row" style="font-size: 13px;">
-            <span class="label-gold" style="color:#93c5fd;">BEST</span>
-            <span class="val-white" id="ui-best">0</span>
-        </div>
-    </div>
 
-    <div class="top-right">
-        <div class="zone-badge">GREEN HILL ZONE • ENDLESS</div>
-        <button class="icon-btn" id="btn-sound" title="Toggle Audio">🔊</button>
+        <div class="right-actions">
+            <div class="zone-tag">GREEN HILL ZONE</div>
+            <button class="sound-btn" id="btn-sound" title="Audio">🔊</button>
+        </div>
     </div>
 
     <div class="buff-bar">
-        <div id="chip-shield" class="buff-chip" style="background:#0284c7;">🛡️ BUBBLE SHIELD</div>
-        <div id="chip-magnet" class="buff-chip" style="background:#ca8a04;">🧲 RING MAGNET</div>
-        <div id="chip-super" class="buff-chip" style="background:#ea580c;">⚡ SUPER SPIN DASH</div>
+        <div id="chip-shield" class="buff-chip" style="background:#0284c7;">🛡️ SHIELD</div>
+        <div id="chip-magnet" class="buff-chip" style="background:#ca8a04;">🧲 MAGNET</div>
+        <div id="chip-super" class="buff-chip" style="background:#ea580c;">⚡ BOOST</div>
     </div>
 
-    <!-- Modal -->
+    <!-- Start / Game Over Overlay -->
     <div id="screen-overlay">
         <div class="sonic-card">
-            <div class="emblem-ring">CLASSIC ARCADE EDITION</div>
-            <div class="sonic-title" id="modal-title">GREEN HILL DASH</div>
+            <div class="emblem-ring">GREEN HILL ENDLESS</div>
+            <div class="sonic-title" id="modal-title">SONIC DASH</div>
             <div class="sonic-desc" id="modal-desc">
-                Jump se Moto-Bugs ko phodein, Spring Pads se uchhalein, aur Floating Platforms par chadh kar Rings jama karein!
+                Tap ya Spacebar se Double Jump karein! Moto-Bugs ko upar se phodein aur Rings jama karein.
             </div>
             <div class="final-box" id="final-box">
                 <div>SCORE: <span id="res-score" style="color:#facc15;">0</span></div>
                 <div>RINGS: <span id="res-rings" style="color:#4ade80;">0</span></div>
             </div>
-            <button class="start-trigger" id="btn-play">PRESS START</button>
+            <button class="start-trigger" id="btn-play">PLAY NOW</button>
         </div>
     </div>
 </div>
@@ -266,7 +262,28 @@
     const btnPlay = document.getElementById("btn-play");
     const btnSound = document.getElementById("btn-sound");
 
-    // Retro SEGA Sound Synthesizer
+    // Dynamic Logical Resolution (Zero Stretching on Mobile & Desktop!)
+    const LOGICAL_HEIGHT = 640;
+    let logicalWidth = 1000;
+    let dpr = 1;
+    const baseGroundY = 510; // Leaves 130px of clear checkered ground at bottom!
+
+    function resizeCanvas() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+
+        const scale = h / LOGICAL_HEIGHT;
+        logicalWidth = w / scale;
+        ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+
+        // Keep Sonic positioned well on both narrow mobile & wide desktop screens
+        player.x = Math.min(190, Math.max(85, logicalWidth * 0.22));
+    }
+
+    // Audio Synthesizer
     let audioOn = true;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let actx;
@@ -288,11 +305,11 @@
 
         if (name === "jump") {
             o.type = "square";
-            o.frequency.setValueAtTime(240, now);
-            o.frequency.exponentialRampToValueAtTime(640, now + 0.16);
+            o.frequency.setValueAtTime(250, now);
+            o.frequency.exponentialRampToValueAtTime(640, now + 0.15);
             g.gain.setValueAtTime(0.12, now);
-            g.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
-            o.start(now); o.stop(now + 0.16);
+            g.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+            o.start(now); o.stop(now + 0.15);
         } else if (name === "double") {
             o.type = "square";
             o.frequency.setValueAtTime(480, now);
@@ -302,65 +319,63 @@
             o.start(now); o.stop(now + 0.18);
         } else if (name === "ring") {
             o.type = "sine";
-            o.frequency.setValueAtTime(987.77, now); // B5
-            o.frequency.setValueAtTime(1318.51, now + 0.065); // E6
-            g.gain.setValueAtTime(0.16, now);
-            g.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
-            o.start(now); o.stop(now + 0.28);
+            o.frequency.setValueAtTime(987.77, now);
+            o.frequency.setValueAtTime(1318.51, now + 0.06);
+            g.gain.setValueAtTime(0.15, now);
+            g.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+            o.start(now); o.stop(now + 0.25);
         } else if (name === "spring") {
             o.type = "triangle";
-            o.frequency.setValueAtTime(180, now);
-            o.frequency.exponentialRampToValueAtTime(860, now + 0.35);
-            g.gain.setValueAtTime(0.22, now);
-            g.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-            o.start(now); o.stop(now + 0.35);
+            o.frequency.setValueAtTime(190, now);
+            o.frequency.exponentialRampToValueAtTime(860, now + 0.32);
+            g.gain.setValueAtTime(0.2, now);
+            g.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+            o.start(now); o.stop(now + 0.32);
         } else if (name === "pop") {
             o.type = "square";
             o.frequency.setValueAtTime(360, now);
             o.frequency.exponentialRampToValueAtTime(110, now + 0.14);
-            g.gain.setValueAtTime(0.18, now);
+            g.gain.setValueAtTime(0.16, now);
             g.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
             o.start(now); o.stop(now + 0.14);
         } else if (name === "powerup") {
             o.type = "triangle";
             o.frequency.setValueAtTime(523, now);
-            o.frequency.setValueAtTime(659, now + 0.07);
-            o.frequency.setValueAtTime(784, now + 0.14);
-            o.frequency.setValueAtTime(1046, now + 0.21);
+            o.frequency.setValueAtTime(784, now + 0.1);
+            o.frequency.setValueAtTime(1046, now + 0.2);
             g.gain.setValueAtTime(0.18, now);
-            g.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
-            o.start(now); o.stop(now + 0.32);
+            g.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            o.start(now); o.stop(now + 0.3);
         } else if (name === "hurt") {
             o.type = "sawtooth";
             o.frequency.setValueAtTime(190, now);
-            o.frequency.exponentialRampToValueAtTime(45, now + 0.4);
+            o.frequency.exponentialRampToValueAtTime(45, now + 0.38);
             g.gain.setValueAtTime(0.2, now);
-            g.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-            o.start(now); o.stop(now + 0.4);
+            g.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
+            o.start(now); o.stop(now + 0.38);
         }
     }
 
-    // Core Variables
+    // Core State
     let active = false;
     let score = 0;
     let rings = 0;
     let best = Number(localStorage.getItem("segaGreenHillBest")) || 0;
     uiBest.textContent = best;
 
-    let baseSpeed = 9.0;
-    let speed = 9.0;
+    let baseSpeed = 8.0;
+    let speed = 8.0;
     let dashTimer = 0;
     let frame = 0;
-    const baseGroundY = 580;
 
-    // Sonic Player Object
+    // Sonic Character
     const player = {
-        x: 210,
-        y: baseGroundY - 30,
-        r: 30,
+        x: 120,
+        y: baseGroundY - 26,
+        r: 26,
         vy: 0,
-        gravity: 0.85,
-        jumpVel: -17.2,
+        gravity: 0.82,
+        jumpVel: -16.2,
         jumpsLeft: 2,
         isSpinning: false,
         spinRot: 0,
@@ -370,31 +385,34 @@
         trail: []
     };
 
-    // World Entities
-    let platforms = [];   // Elevated Checkered Green Hill Platforms
-    let springs = [];     // Red/Yellow Bounce Springs
-    let ramps = [];       // Speed Launch Slopes
-    let enemies = [];     // Moto-Bug Badniks (can be stomped!)
-    let spikes = [];      // Metallic Silver Spike Clusters
-    let collectibles = []; // Golden Rings & Item Monitors
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // Entities
+    let platforms = [];
+    let springs = [];
+    let ramps = [];
+    let enemies = [];
+    let spikes = [];
+    let collectibles = [];
     let fxParticles = [];
 
-    // Multi-Layer Parallax Scenery
+    // Scenery
     let clouds = [
-        { x: 150, y: 95, s: 1.1 },
-        { x: 600, y: 140, s: 0.9 },
-        { x: 1050, y: 85, s: 1.25 }
+        { x: 100, y: 95, s: 1.0 },
+        { x: 450, y: 135, s: 0.85 },
+        { x: 820, y: 85, s: 1.15 }
     ];
     let bgHills = [
-        { x: 0, w: 420, h: 260, wf: false },
-        { x: 400, w: 480, h: 310, wf: true },
-        { x: 860, w: 450, h: 245, wf: false }
+        { x: 0, w: 360, h: 220, wf: false },
+        { x: 340, w: 420, h: 270, wf: true },
+        { x: 740, w: 380, h: 210, wf: false }
     ];
-    let totemsAndPalms = [
-        { x: 180, type: "PALM", h: 195 },
-        { x: 520, type: "TOTEM", h: 135 },
-        { x: 860, type: "PALM", h: 215 },
-        { x: 1180, type: "LOOP_BG", h: 220 }
+    let props = [
+        { x: 140, type: "PALM", h: 175 },
+        { x: 440, type: "TOTEM", h: 120 },
+        { x: 740, type: "PALM", h: 190 },
+        { x: 1040, type: "LOOP_BG", h: 190 }
     ];
     let terrainX = 0;
 
@@ -402,8 +420,8 @@
         if (!actx && audioOn) actx = new AudioCtx();
         score = 0;
         rings = 0;
-        baseSpeed = 9.0;
-        speed = 9.0;
+        baseSpeed = 8.0;
+        speed = 8.0;
         dashTimer = 0;
         frame = 0;
         player.y = baseGroundY - player.r;
@@ -435,11 +453,11 @@
             uiBest.textContent = best;
         }
         modalTitle.textContent = "GAME OVER";
-        modalDesc.textContent = "Green Hill Zone mein phir se daudein aur apna high score todein!";
+        modalDesc.textContent = "Phir se khele aur apna high score todein!";
         finalBox.style.display = "flex";
         resScore.textContent = score;
         resRings.textContent = rings;
-        btnPlay.textContent = "TRY AGAIN";
+        btnPlay.textContent = "PLAY AGAIN";
         overlay.style.display = "flex";
     }
 
@@ -482,27 +500,25 @@
     function spawnFX(x, y, color, count = 10) {
         for (let i = 0; i < count; i++) {
             const a = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-            const v = 2.5 + Math.random() * 6.5;
+            const v = 2.5 + Math.random() * 6;
             fxParticles.push({
                 x, y,
                 vx: Math.cos(a) * v,
                 vy: Math.sin(a) * v,
-                life: 28,
-                maxLife: 28,
-                r: 3.5 + Math.random() * 4.5,
+                life: 26,
+                maxLife: 26,
+                r: 3 + Math.random() * 4,
                 color
             });
         }
     }
 
-    // Helper: Draw Classic Checkered Block with Lush Grass Cap
-    function drawCheckeredBlock(x, y, w, h, tileSize = 40) {
+    function drawCheckeredBlock(x, y, w, h, tileSize = 36) {
         ctx.save();
         ctx.beginPath();
         ctx.rect(x, y, w, h);
         ctx.clip();
 
-        const startCol = Math.floor((x + terrainX) / tileSize);
         const offsetX = (x + terrainX) % tileSize;
 
         for (let bx = x - offsetX; bx < x + w + tileSize; bx += tileSize) {
@@ -511,11 +527,9 @@
                 const rowIdx = Math.floor((by - y) / tileSize);
                 const isDark = (colIdx + rowIdx) % 2 === 0;
 
-                // Rich SEGA Brown Checkerboard
                 ctx.fillStyle = isDark ? "#78350f" : "#d97706";
                 ctx.fillRect(bx, by, tileSize, tileSize);
 
-                // Subtle 3D bevel highlight on light tiles
                 if (!isDark) {
                     ctx.fillStyle = "rgba(254, 240, 138, 0.25)";
                     ctx.fillRect(bx, by, tileSize, 4);
@@ -523,21 +537,20 @@
             }
         }
 
-        // Zig-Zag / Layered Classic Green Grass Top
+        // Lush Green Grass Top
         ctx.fillStyle = "#14532d";
-        ctx.fillRect(x, y, w, 24);
+        ctx.fillRect(x, y, w, 20);
         ctx.fillStyle = "#16a34a";
-        ctx.fillRect(x, y, w, 17);
+        ctx.fillRect(x, y, w, 14);
         ctx.fillStyle = "#4ade80";
-        ctx.fillRect(x, y, w, 8);
+        ctx.fillRect(x, y, w, 6);
 
-        // Grass overhang teeth
         ctx.fillStyle = "#16a34a";
-        for (let gx = x - offsetX; gx < x + w + 20; gx += 20) {
+        for (let gx = x - offsetX; gx < x + w + 18; gx += 18) {
             ctx.beginPath();
-            ctx.moveTo(gx, y + 17);
-            ctx.lineTo(gx + 10, y + 26);
-            ctx.lineTo(gx + 20, y + 17);
+            ctx.moveTo(gx, y + 14);
+            ctx.lineTo(gx + 9, y + 22);
+            ctx.lineTo(gx + 18, y + 14);
             ctx.fill();
         }
 
@@ -545,88 +558,87 @@
     }
 
     function drawScenery() {
-        // Deep Classic Sonic Sky
         const sky = ctx.createLinearGradient(0, 0, 0, baseGroundY);
         sky.addColorStop(0, "#1d4ed8");
         sky.addColorStop(0.5, "#38bdf8");
         sky.addColorStop(1, "#bae6fd");
         ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, canvas.width, baseGroundY);
+        ctx.fillRect(0, 0, logicalWidth, baseGroundY);
 
-        // Distant Clouds
+        // Clouds
         ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
         clouds.forEach(c => {
             if (active) c.x -= speed * 0.12;
-            if (c.x < -200) c.x = canvas.width + 120;
+            if (c.x < -180) c.x = Math.max(logicalWidth, 900) + 100;
             ctx.beginPath();
-            ctx.arc(c.x, c.y, 28 * c.s, 0, Math.PI * 2);
-            ctx.arc(c.x + 32 * c.s, c.y - 10 * c.s, 38 * c.s, 0, Math.PI * 2);
-            ctx.arc(c.x + 70 * c.s, c.y - 4 * c.s, 30 * c.s, 0, Math.PI * 2);
+            ctx.arc(c.x, c.y, 24 * c.s, 0, Math.PI * 2);
+            ctx.arc(c.x + 28 * c.s, c.y - 8 * c.s, 32 * c.s, 0, Math.PI * 2);
+            ctx.arc(c.x + 60 * c.s, c.y - 3 * c.s, 26 * c.s, 0, Math.PI * 2);
             ctx.fill();
         });
 
-        // Green Hill Background Peaks & Waterfalls
+        // Hills & Waterfalls
         bgHills.forEach(h => {
             if (active) h.x -= speed * 0.22;
-            if (h.x + h.w < -60) h.x = canvas.width + 60;
+            if (h.x + h.w < -60) h.x = Math.max(logicalWidth, 950) + 40;
 
             const px = h.x + h.w * 0.5;
-            const py = baseGroundY - 125 - h.h;
+            const py = baseGroundY - 110 - h.h;
 
-            const g = ctx.createLinearGradient(0, py, 0, baseGroundY - 125);
+            const g = ctx.createLinearGradient(0, py, 0, baseGroundY - 110);
             g.addColorStop(0, "#4ade80");
             g.addColorStop(1, "#15803d");
             ctx.fillStyle = g;
             ctx.beginPath();
-            ctx.moveTo(h.x, baseGroundY - 125);
+            ctx.moveTo(h.x, baseGroundY - 110);
             ctx.lineTo(px, py);
-            ctx.lineTo(h.x + h.w, baseGroundY - 125);
+            ctx.lineTo(h.x + h.w, baseGroundY - 110);
             ctx.closePath();
             ctx.fill();
 
             if (h.wf) {
-                const wx = px - 30;
+                const wx = px - 26;
                 const wy = py + h.h * 0.32;
-                const wh = (baseGroundY - 125) - wy;
+                const wh = (baseGroundY - 110) - wy;
                 ctx.fillStyle = "#38bdf8";
-                ctx.fillRect(wx, wy, 60, wh);
+                ctx.fillRect(wx, wy, 52, wh);
 
                 ctx.fillStyle = "rgba(255,255,255,0.85)";
-                const flow = (frame * 5) % 28;
-                for (let y = wy + flow; y < wy + wh - 10; y += 28) {
-                    ctx.fillRect(wx + 12, y, 8, 15);
-                    ctx.fillRect(wx + 38, y + 8, 8, 15);
+                const flow = (frame * 5) % 26;
+                for (let y = wy + flow; y < wy + wh - 10; y += 26) {
+                    ctx.fillRect(wx + 10, y, 7, 14);
+                    ctx.fillRect(wx + 32, y + 8, 7, 14);
                 }
             }
         });
 
-        // Deep Blue Lake with Parallax Shimmer Strips
-        const lake = ctx.createLinearGradient(0, baseGroundY - 125, 0, baseGroundY);
+        // Blue Ocean Strip
+        const lake = ctx.createLinearGradient(0, baseGroundY - 110, 0, baseGroundY);
         lake.addColorStop(0, "#0284c7");
         lake.addColorStop(0.5, "#0369a1");
         lake.addColorStop(1, "#1e3a8a");
         ctx.fillStyle = lake;
-        ctx.fillRect(0, baseGroundY - 125, canvas.width, 125);
+        ctx.fillRect(0, baseGroundY - 110, logicalWidth, 110);
 
         ctx.fillStyle = "rgba(125, 211, 252, 0.45)";
-        for (let x = -(frame * 2.5) % 140; x < canvas.width; x += 140) {
-            ctx.fillRect(x, baseGroundY - 105, 75, 4);
-            ctx.fillRect(x + 45, baseGroundY - 75, 60, 4);
-            ctx.fillRect(x + 15, baseGroundY - 40, 80, 5);
+        for (let x = -(frame * 2.5) % 130; x < logicalWidth; x += 130) {
+            ctx.fillRect(x, baseGroundY - 92, 65, 4);
+            ctx.fillRect(x + 40, baseGroundY - 64, 55, 4);
+            ctx.fillRect(x + 15, baseGroundY - 34, 70, 4);
         }
 
-        // Classic Green Hill Props (Palm Trees, Totem Poles, Decorative Loop)
-        totemsAndPalms.forEach(item => {
+        // Palm Trees, Totems, Background Loop
+        props.forEach(item => {
             if (active) item.x -= speed * 0.55;
-            if (item.x < -160) item.x = canvas.width + 180;
+            if (item.x < -160) item.x = Math.max(logicalWidth, 1050) + 140;
 
             if (item.type === "PALM") {
                 const topY = baseGroundY - item.h;
                 ctx.fillStyle = "#92400e";
-                ctx.fillRect(item.x - 11, topY, 22, item.h);
+                ctx.fillRect(item.x - 10, topY, 20, item.h);
                 ctx.fillStyle = "#f59e0b";
-                for (let y = topY + 12; y < baseGroundY; y += 22) {
-                    ctx.fillRect(item.x - 11, y, 22, 9);
+                for (let y = topY + 12; y < baseGroundY; y += 20) {
+                    ctx.fillRect(item.x - 10, y, 20, 8);
                 }
                 const greens = ["#15803d", "#22c55e", "#4ade80"];
                 for (let i = 0; i < 6; i++) {
@@ -635,57 +647,54 @@
                     ctx.rotate(-0.35 + i * 0.72);
                     ctx.fillStyle = greens[i % 3];
                     ctx.beginPath();
-                    ctx.ellipse(48, 0, 54, 15, 0, 0, Math.PI * 2);
+                    ctx.ellipse(42, 0, 46, 13, 0, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 }
             } else if (item.type === "TOTEM") {
                 const ty = baseGroundY - item.h;
                 ctx.fillStyle = "#b45309";
-                ctx.fillRect(item.x - 18, ty, 36, item.h);
+                ctx.fillRect(item.x - 16, ty, 32, item.h);
                 ctx.strokeStyle = "#fef08a";
-                ctx.lineWidth = 3;
-                ctx.strokeRect(item.x - 18, ty, 36, item.h);
-                // Totem Wings
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(item.x - 16, ty, 32, item.h);
                 ctx.fillStyle = "#dc2626";
-                ctx.fillRect(item.x - 36, ty + 25, 72, 16);
+                ctx.fillRect(item.x - 32, ty + 22, 64, 14);
                 ctx.fillStyle = "#facc15";
                 ctx.beginPath();
-                ctx.arc(item.x, ty + 20, 8, 0, Math.PI * 2);
+                ctx.arc(item.x, ty + 18, 7, 0, Math.PI * 2);
                 ctx.fill();
             } else if (item.type === "LOOP_BG") {
-                // Iconic Giant Checkered Loop Ring in Mid-ground
                 ctx.save();
-                ctx.translate(item.x, baseGroundY - 105);
-                ctx.lineWidth = 26;
+                ctx.translate(item.x, baseGroundY - 92);
+                ctx.lineWidth = 22;
                 ctx.strokeStyle = "#b45309";
                 ctx.beginPath();
-                ctx.arc(0, 0, 95, 0, Math.PI * 2);
+                ctx.arc(0, 0, 82, 0, Math.PI * 2);
                 ctx.stroke();
 
-                ctx.setLineDash([18, 18]);
+                ctx.setLineDash([16, 16]);
                 ctx.strokeStyle = "#f59e0b";
                 ctx.beginPath();
-                ctx.arc(0, 0, 95, 0, Math.PI * 2);
+                ctx.arc(0, 0, 82, 0, Math.PI * 2);
                 ctx.stroke();
                 ctx.restore();
             }
         });
 
-        // Main Checkered Ground
-        if (active) terrainX = (terrainX + speed) % 80;
-        drawCheckeredBlock(0, baseGroundY, canvas.width, canvas.height - baseGroundY, 40);
+        // Full Visible Checkered Ground
+        if (active) terrainX = (terrainX + speed) % 72;
+        drawCheckeredBlock(0, baseGroundY, logicalWidth, LOGICAL_HEIGHT - baseGroundY + 20, 36);
     }
 
     function drawSonicCharacter() {
-        // Speed Trail
         if (active) {
             player.trail.push({ x: player.x, y: player.y });
-            if (player.trail.length > 8) player.trail.shift();
+            if (player.trail.length > 7) player.trail.shift();
         }
         player.trail.forEach((t, idx) => {
             ctx.beginPath();
-            ctx.arc(t.x - (8 - idx) * 6, t.y, player.r * (0.4 + idx * 0.07), 0, Math.PI * 2);
+            ctx.arc(t.x - (7 - idx) * 5, t.y, player.r * (0.4 + idx * 0.08), 0, Math.PI * 2);
             ctx.fillStyle = dashTimer > 0
                 ? `rgba(250, 204, 21, ${0.07 * idx})`
                 : `rgba(37, 99, 235, ${0.06 * idx})`;
@@ -695,35 +704,32 @@
         ctx.save();
         ctx.translate(player.x, player.y);
 
-        // Magnet Ring
         if (player.magnet > 0) {
             ctx.beginPath();
-            ctx.arc(0, 0, player.r + 22 + Math.sin(frame * 0.25) * 5, 0, Math.PI * 2);
-            ctx.strokeStyle = "rgba(250, 204, 21, 0.8)";
-            ctx.lineWidth = 3.5;
-            ctx.stroke();
-        }
-
-        // Bubble Shield
-        if (player.shield) {
-            const sh = ctx.createRadialGradient(0, 0, 10, 0, 0, player.r + 18);
-            sh.addColorStop(0, "rgba(56, 189, 248, 0.05)");
-            sh.addColorStop(1, "rgba(56, 189, 248, 0.5)");
-            ctx.fillStyle = sh;
-            ctx.beginPath();
-            ctx.arc(0, 0, player.r + 18, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#bae6fd";
+            ctx.arc(0, 0, player.r + 20 + Math.sin(frame * 0.25) * 4, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
             ctx.lineWidth = 3;
             ctx.stroke();
         }
 
+        if (player.shield) {
+            const sh = ctx.createRadialGradient(0, 0, 10, 0, 0, player.r + 15);
+            sh.addColorStop(0, "rgba(56, 189, 248, 0.05)");
+            sh.addColorStop(1, "rgba(56, 189, 248, 0.5)");
+            ctx.fillStyle = sh;
+            ctx.beginPath();
+            ctx.arc(0, 0, player.r + 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#bae6fd";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+        }
+
         if (player.isSpinning || dashTimer > 0) {
-            // Classic Sonic Spin-Ball Attack
             if (active) player.spinRot += speed * 0.09;
             ctx.rotate(player.spinRot);
 
-            const grad = ctx.createRadialGradient(-8, -8, 4, 0, 0, player.r);
+            const grad = ctx.createRadialGradient(-7, -7, 4, 0, 0, player.r);
             if (dashTimer > 0) {
                 grad.addColorStop(0, "#fef9c3");
                 grad.addColorStop(0.5, "#facc15");
@@ -738,86 +744,83 @@
             ctx.arc(0, 0, player.r, 0, Math.PI * 2);
             ctx.fill();
 
-            // Sharp Sonic Spikes
             ctx.fillStyle = dashTimer > 0 ? "#ffffff" : "#93c5fd";
             for (let i = 0; i < 6; i++) {
                 ctx.rotate(Math.PI / 3);
                 ctx.beginPath();
-                ctx.moveTo(12, -8);
-                ctx.lineTo(player.r + 6, 0);
-                ctx.lineTo(12, 8);
+                ctx.moveTo(10, -7);
+                ctx.lineTo(player.r + 5, 0);
+                ctx.lineTo(10, 7);
                 ctx.fill();
             }
         } else {
-            // Detailed Running Sonic Art
             if (active) player.runAnim += speed * 0.055;
-            const bounce = Math.abs(Math.sin(player.runAnim)) * 4;
+            const bounce = Math.abs(Math.sin(player.runAnim)) * 3.5;
             ctx.translate(0, -bounce);
 
-            // Figure-8 Super Speed Red Shoes Blur
+            // Red Shoes Blur
             ctx.strokeStyle = "#dc2626";
-            ctx.lineWidth = 8;
+            ctx.lineWidth = 7;
             ctx.beginPath();
-            ctx.arc(-2, 18, 12, player.runAnim, player.runAnim + Math.PI * 1.4);
+            ctx.arc(-2, 16, 10, player.runAnim, player.runAnim + Math.PI * 1.4);
             ctx.stroke();
             ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 3;
+            ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.arc(-2, 18, 12, player.runAnim + 0.4, player.runAnim + 0.9);
+            ctx.arc(-2, 16, 10, player.runAnim + 0.4, player.runAnim + 0.9);
             ctx.stroke();
 
-            // Blue Torso & White Glove
+            // Torso & Glove
             ctx.fillStyle = "#1d4ed8";
             ctx.beginPath();
-            ctx.ellipse(0, 6, 13, 15, 0.2, 0, Math.PI * 2);
+            ctx.ellipse(0, 5, 11, 13, 0.2, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = "#ffffff";
             ctx.beginPath();
-            ctx.arc(10, 10, 7, 0, Math.PI * 2);
+            ctx.arc(9, 9, 6, 0, Math.PI * 2);
             ctx.fill();
 
-            // Head & Iconic Swept-Back Blue Quills
+            // Head & Quills
             ctx.fillStyle = "#2563eb";
             ctx.beginPath();
-            ctx.arc(4, -10, 20, 0, Math.PI * 2);
+            ctx.arc(4, -9, 17, 0, Math.PI * 2);
             ctx.fill();
 
-            // 3 Classic Quills
             ctx.beginPath();
-            ctx.moveTo(-4, -26);
-            ctx.lineTo(-34, -22);
-            ctx.lineTo(-12, -12);
-            ctx.lineTo(-38, -6);
-            ctx.lineTo(-12, 0);
-            ctx.lineTo(-32, 8);
-            ctx.lineTo(-6, 8);
+            ctx.moveTo(-4, -22);
+            ctx.lineTo(-29, -19);
+            ctx.lineTo(-10, -10);
+            ctx.lineTo(-33, -5);
+            ctx.lineTo(-10, 0);
+            ctx.lineTo(-28, 7);
+            ctx.lineTo(-5, 7);
             ctx.fill();
 
-            // Tan Muzzle & Smirk
+            // Muzzle
             ctx.fillStyle = "#fed7aa";
             ctx.beginPath();
-            ctx.ellipse(15, -3, 12, 8, 0, 0, Math.PI * 2);
+            ctx.ellipse(13, -3, 10, 7, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Classic Connected Sonic Eyes
+            // Eyes
             ctx.fillStyle = "#ffffff";
             ctx.beginPath();
-            ctx.ellipse(13, -13, 7, 10, -0.1, 0, Math.PI * 2);
+            ctx.ellipse(11, -11, 6, 8.5, -0.1, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = "#16a34a";
             ctx.beginPath();
-            ctx.arc(15, -13, 4, 0, Math.PI * 2);
+            ctx.arc(13, -11, 3.5, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = "#000000";
             ctx.beginPath();
-            ctx.arc(16, -13, 2.2, 0, Math.PI * 2);
+            ctx.arc(14, -11, 2, 0, Math.PI * 2);
             ctx.fill();
 
-            // Black Nose
+            // Nose
             ctx.fillStyle = "#000000";
             ctx.beginPath();
-            ctx.arc(27, -5, 3.8, 0, Math.PI * 2);
+            ctx.arc(23, -4, 3.2, 0, Math.PI * 2);
             ctx.fill();
         }
 
@@ -828,10 +831,10 @@
         if (!active) return;
 
         frame++;
-        baseSpeed = Math.min(17.5, 9.0 + score * 0.0014);
+        baseSpeed = Math.min(16, 8.0 + score * 0.0014);
         if (dashTimer > 0) {
             dashTimer--;
-            speed = baseSpeed * 1.55;
+            speed = baseSpeed * 1.5;
         } else {
             speed = baseSpeed;
         }
@@ -846,18 +849,17 @@
         uiScore.textContent = score;
         uiRings.textContent = rings;
 
-        // Apply Gravity
         const prevBottom = player.y + player.r;
         player.vy += player.gravity;
         player.y += player.vy;
 
         let grounded = false;
 
-        // Check Floating Checkered Platforms (One-way top landing!)
+        // Elevated Platforms
         for (let i = platforms.length - 1; i >= 0; i--) {
             const pl = platforms[i];
             pl.x -= speed;
-            drawCheckeredBlock(pl.x, pl.y, pl.w, pl.h, 32);
+            drawCheckeredBlock(pl.x, pl.y, pl.w, pl.h, 28);
 
             if (
                 player.vy >= 0 &&
@@ -875,7 +877,6 @@
             if (pl.x + pl.w < 0) platforms.splice(i, 1);
         }
 
-        // Main Ground Collision
         if (!grounded && player.y + player.r >= baseGroundY) {
             player.y = baseGroundY - player.r;
             player.vy = 0;
@@ -883,70 +884,66 @@
             player.isSpinning = false;
         }
 
+        const spawnEdge = logicalWidth + 50;
+
         // Spawner
         if (frame % 64 === 0) {
             const pick = Math.random();
             if (pick < 0.22) {
-                // Red/Yellow Spring Bounce Pad
-                springs.push({ x: canvas.width + 40, y: baseGroundY - 26, w: 46, h: 26, bounceAnim: 0 });
+                springs.push({ x: spawnEdge, y: baseGroundY - 24, w: 42, h: 24 });
             } else if (pick < 0.42) {
-                // Elevated Checkered Platform with Rings on top
-                const pw = 220;
-                const py = baseGroundY - 135;
-                platforms.push({ x: canvas.width + 40, y: py, w: pw, h: 48 });
+                const pw = 190;
+                const py = baseGroundY - 125;
+                platforms.push({ x: spawnEdge, y: py, w: pw, h: 42 });
                 for (let k = 0; k < 4; k++) {
-                    collectibles.push({ x: canvas.width + 70 + k * 45, y: py - 32, r: 14, type: "RING" });
+                    collectibles.push({ x: spawnEdge + 25 + k * 40, y: py - 28, r: 13, type: "RING" });
                 }
             } else if (pick < 0.62) {
-                // Speed Launch Ramp
-                ramps.push({ x: canvas.width + 40, y: baseGroundY - 64, w: 125, h: 64 });
+                ramps.push({ x: spawnEdge, y: baseGroundY - 56, w: 110, h: 56 });
             } else if (pick < 0.84) {
-                // Moto-Bug Badnik Enemy (Can be defeated by jumping on it!)
-                enemies.push({ x: canvas.width + 40, y: baseGroundY - 46, w: 54, h: 46 });
+                enemies.push({ x: spawnEdge, y: baseGroundY - 42, w: 48, h: 42 });
             } else {
-                // Metallic Silver Spike Cluster
-                spikes.push({ x: canvas.width + 40, y: baseGroundY - 42, w: 66, h: 42 });
+                spikes.push({ x: spawnEdge, y: baseGroundY - 38, w: 60, h: 38 });
             }
         }
 
-        // Golden Rings Stream
+        // Rings
         if (frame % 48 === 0) {
-            const startY = Math.random() > 0.5 ? baseGroundY - 46 : baseGroundY - 165;
+            const startY = Math.random() > 0.5 ? baseGroundY - 42 : baseGroundY - 150;
             for (let i = 0; i < 4; i++) {
                 collectibles.push({
-                    x: canvas.width + 40 + i * 44,
-                    y: startY - Math.sin((i / 3) * Math.PI) * 32,
-                    r: 14,
+                    x: spawnEdge + i * 40,
+                    y: startY - Math.sin((i / 3) * Math.PI) * 28,
+                    r: 13,
                     type: "RING"
                 });
             }
         }
 
-        // Item Box Monitor (Shield or Magnet)
-        if (frame % 350 === 0) {
+        // Power-up Monitors
+        if (frame % 340 === 0) {
             collectibles.push({
-                x: canvas.width + 40,
-                y: baseGroundY - 140,
-                r: 22,
+                x: spawnEdge,
+                y: baseGroundY - 130,
+                r: 20,
                 type: Math.random() > 0.5 ? "SHIELD" : "MAGNET"
             });
         }
 
-        // Update Springs
+        // Springs
         for (let i = springs.length - 1; i >= 0; i--) {
             const sp = springs[i];
             sp.x -= speed;
 
-            // Spring Coil & Red Bumper Cap
             ctx.fillStyle = "#94a3b8";
-            ctx.fillRect(sp.x + 14, sp.y + 10, 18, 16);
+            ctx.fillRect(sp.x + 12, sp.y + 8, 18, 16);
             ctx.fillStyle = "#dc2626";
             ctx.beginPath();
-            ctx.roundRect(sp.x, sp.y, sp.w, 12, 6);
+            ctx.roundRect(sp.x, sp.y, sp.w, 11, 5);
             ctx.fill();
             ctx.fillStyle = "#facc15";
             ctx.beginPath();
-            ctx.arc(sp.x + sp.w / 2, sp.y + 6, 5, 0, Math.PI * 2);
+            ctx.arc(sp.x + sp.w / 2, sp.y + 5.5, 4.5, 0, Math.PI * 2);
             ctx.fill();
 
             if (
@@ -954,16 +951,16 @@
                 player.x - player.r < sp.x + sp.w &&
                 player.y + player.r >= sp.y
             ) {
-                player.vy = -23.5;
+                player.vy = -22;
                 player.jumpsLeft = 2;
                 player.isSpinning = true;
                 sfx("spring");
-                spawnFX(sp.x + sp.w / 2, sp.y, "#facc15", 16);
+                spawnFX(sp.x + sp.w / 2, sp.y, "#facc15", 14);
             }
             if (sp.x + sp.w < 0) springs.splice(i, 1);
         }
 
-        // Update Ramps
+        // Ramps
         for (let i = ramps.length - 1; i >= 0; i--) {
             const rp = ramps[i];
             rp.x -= speed;
@@ -980,30 +977,30 @@
             ctx.fill();
 
             ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 4;
+            ctx.lineWidth = 3.5;
             ctx.beginPath();
             ctx.moveTo(rp.x, rp.y + rp.h);
             ctx.lineTo(rp.x + rp.w, rp.y);
             ctx.stroke();
 
             if (
-                player.x + player.r > rp.x + 12 &&
+                player.x + player.r > rp.x + 10 &&
                 player.x - player.r < rp.x + rp.w &&
-                player.y + player.r >= rp.y + 10
+                player.y + player.r >= rp.y + 8
             ) {
-                player.vy = -21;
+                player.vy = -19.5;
                 player.jumpsLeft = 2;
                 player.isSpinning = true;
-                dashTimer = 90;
+                dashTimer = 85;
                 sfx("spring");
-                spawnFX(player.x, player.y, "#facc15", 20);
+                spawnFX(player.x, player.y, "#facc15", 18);
                 ramps.splice(i, 1);
                 continue;
             }
             if (rp.x + rp.w < 0) ramps.splice(i, 1);
         }
 
-        // Update Collectibles (Rings & Monitors)
+        // Collectibles
         for (let i = collectibles.length - 1; i >= 0; i--) {
             const c = collectibles[i];
             c.x -= speed;
@@ -1012,37 +1009,36 @@
                 const dx = player.x - c.x;
                 const dy = player.y - c.y;
                 const d = Math.hypot(dx, dy);
-                if (d < 360) {
-                    c.x += (dx / d) * 16;
-                    c.y += (dy / d) * 16;
+                if (d < 340) {
+                    c.x += (dx / d) * 15;
+                    c.y += (dy / d) * 15;
                 }
             }
 
             if (c.type === "RING") {
-                const spinScale = Math.max(0.28, Math.abs(Math.cos(frame * 0.1 + c.x * 0.02)));
+                const squeeze = Math.max(0.3, Math.abs(Math.cos(frame * 0.1 + c.x * 0.02)));
                 ctx.save();
                 ctx.translate(c.x, c.y);
-                ctx.scale(spinScale, 1);
+                ctx.scale(squeeze, 1);
                 ctx.beginPath();
                 ctx.arc(0, 0, c.r, 0, Math.PI * 2);
                 ctx.strokeStyle = "#facc15";
-                ctx.lineWidth = 5;
+                ctx.lineWidth = 4.5;
                 ctx.stroke();
                 ctx.restore();
             } else {
-                // Classic SEGA Item Monitor Box
                 ctx.fillStyle = "#334155";
                 ctx.beginPath();
-                ctx.roundRect(c.x - c.r, c.y - c.r, c.r * 2, c.r * 2, 8);
+                ctx.roundRect(c.x - c.r, c.y - c.r, c.r * 2, c.r * 2, 7);
                 ctx.fill();
                 ctx.strokeStyle = "#94a3b8";
-                ctx.lineWidth = 3;
+                ctx.lineWidth = 2.5;
                 ctx.stroke();
 
                 ctx.fillStyle = c.type === "SHIELD" ? "#0284c7" : "#ca8a04";
-                ctx.fillRect(c.x - c.r + 5, c.y - c.r + 5, c.r * 2 - 10, c.r * 2 - 10);
+                ctx.fillRect(c.x - c.r + 4, c.y - c.r + 4, c.r * 2 - 8, c.r * 2 - 8);
 
-                ctx.font = "18px sans-serif";
+                ctx.font = "16px sans-serif";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 ctx.fillText(c.type === "SHIELD" ? "🛡️" : "🧲", c.x, c.y + 1);
@@ -1053,15 +1049,15 @@
                     rings++;
                     score += 25;
                     sfx("ring");
-                    spawnFX(c.x, c.y, "#fde047", 8);
+                    spawnFX(c.x, c.y, "#fde047", 7);
                 } else if (c.type === "SHIELD") {
                     player.shield = true;
                     sfx("powerup");
-                    spawnFX(c.x, c.y, "#38bdf8", 16);
+                    spawnFX(c.x, c.y, "#38bdf8", 14);
                 } else {
-                    player.magnet = 520;
+                    player.magnet = 500;
                     sfx("powerup");
-                    spawnFX(c.x, c.y, "#facc15", 16);
+                    spawnFX(c.x, c.y, "#facc15", 14);
                 }
                 collectibles.splice(i, 1);
                 continue;
@@ -1069,35 +1065,31 @@
             if (c.x + c.r < 0) collectibles.splice(i, 1);
         }
 
-        // Update Moto-Bug Enemies (Can be smashed with Spin Jump!)
+        // Enemies
         for (let i = enemies.length - 1; i >= 0; i--) {
             const en = enemies[i];
             en.x -= speed * 1.15;
 
-            // Draw Moto-Bug Ladybug Robot
             ctx.fillStyle = "#dc2626";
             ctx.beginPath();
-            ctx.arc(en.x + en.w * 0.55, en.y + en.h * 0.65, 22, Math.PI, 0);
+            ctx.arc(en.x + en.w * 0.55, en.y + en.h * 0.65, 20, Math.PI, 0);
             ctx.fill();
-            // Black Spots
             ctx.fillStyle = "#0f172a";
             ctx.beginPath();
-            ctx.arc(en.x + en.w * 0.5, en.y + en.h * 0.42, 4, 0, Math.PI * 2);
-            ctx.arc(en.x + en.w * 0.72, en.y + en.h * 0.48, 4, 0, Math.PI * 2);
+            ctx.arc(en.x + en.w * 0.5, en.y + en.h * 0.42, 3.5, 0, Math.PI * 2);
+            ctx.arc(en.x + en.w * 0.72, en.y + en.h * 0.48, 3.5, 0, Math.PI * 2);
             ctx.fill();
-            // Robot Head & Claw
             ctx.fillStyle = "#1e293b";
             ctx.beginPath();
-            ctx.arc(en.x + 14, en.y + en.h * 0.58, 12, 0, Math.PI * 2);
+            ctx.arc(en.x + 12, en.y + en.h * 0.58, 11, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = "#facc15";
             ctx.beginPath();
-            ctx.arc(en.x + 10, en.y + en.h * 0.52, 3.5, 0, Math.PI * 2);
+            ctx.arc(en.x + 9, en.y + en.h * 0.52, 3, 0, Math.PI * 2);
             ctx.fill();
-            // Wheel
             ctx.fillStyle = "#475569";
             ctx.beginPath();
-            ctx.arc(en.x + en.w * 0.55, en.y + en.h - 8, 9, 0, Math.PI * 2);
+            ctx.arc(en.x + en.w * 0.55, en.y + en.h - 7, 8, 0, Math.PI * 2);
             ctx.fill();
 
             if (
@@ -1107,17 +1099,16 @@
                 player.y - player.r + 6 < en.y + en.h
             ) {
                 if (player.isSpinning || dashTimer > 0) {
-                    // Pop Enemy & Bounce Sonic Up!
-                    if (player.vy > 0) player.vy = -13.5;
+                    if (player.vy > 0) player.vy = -13;
                     score += 100;
                     sfx("pop");
-                    spawnFX(en.x + en.w / 2, en.y + en.h / 2, "#ffffff", 18);
+                    spawnFX(en.x + en.w / 2, en.y + en.h / 2, "#ffffff", 16);
                     enemies.splice(i, 1);
                     continue;
                 } else if (player.shield) {
                     player.shield = false;
                     sfx("pop");
-                    spawnFX(player.x, player.y, "#38bdf8", 18);
+                    spawnFX(player.x, player.y, "#38bdf8", 16);
                     enemies.splice(i, 1);
                     continue;
                 } else {
@@ -1128,12 +1119,11 @@
             if (en.x + en.w < 0) enemies.splice(i, 1);
         }
 
-        // Update Metallic Silver Spike Clusters
+        // Spikes
         for (let i = spikes.length - 1; i >= 0; i--) {
             const sk = spikes[i];
             sk.x -= speed;
 
-            // Draw 3 Metallic Shaded Spikes
             const singleW = sk.w / 3;
             for (let s = 0; s < 3; s++) {
                 const sx = sk.x + s * singleW;
@@ -1151,21 +1141,21 @@
             }
 
             if (
-                player.x + player.r - 8 > sk.x &&
-                player.x - player.r + 8 < sk.x + sk.w &&
-                player.y + player.r - 8 > sk.y &&
-                player.y - player.r + 8 < sk.y + sk.h
+                player.x + player.r - 7 > sk.x &&
+                player.x - player.r + 7 < sk.x + sk.w &&
+                player.y + player.r - 7 > sk.y &&
+                player.y - player.r + 7 < sk.y + sk.h
             ) {
                 if (dashTimer > 0) {
                     score += 50;
                     sfx("pop");
-                    spawnFX(sk.x + sk.w / 2, sk.y + sk.h / 2, "#cbd5e1", 16);
+                    spawnFX(sk.x + sk.w / 2, sk.y + sk.h / 2, "#cbd5e1", 14);
                     spikes.splice(i, 1);
                     continue;
                 } else if (player.shield) {
                     player.shield = false;
                     sfx("pop");
-                    spawnFX(player.x, player.y, "#38bdf8", 18);
+                    spawnFX(player.x, player.y, "#38bdf8", 16);
                     spikes.splice(i, 1);
                     continue;
                 } else {
@@ -1193,7 +1183,7 @@
     }
 
     function renderLoop() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(0, 0, logicalWidth, LOGICAL_HEIGHT);
         drawScenery();
         updateEntities();
         drawSonicCharacter();
